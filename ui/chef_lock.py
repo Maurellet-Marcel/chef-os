@@ -225,6 +225,9 @@ class ChefLock:
             self.canvas.focus_set()
             self.root.lift()
             self.root.focus_force()
+            # Take a global X grab so every key and mouse event goes to the
+            # lock screen, even if another window had keyboard focus.
+            self.root.grab_set_global()
         except tk.TclError:
             pass
 
@@ -238,6 +241,10 @@ class ChefLock:
         if self._unlocked:
             return
         self._unlocked = True
+        try:
+            self.root.grab_release()
+        except tk.TclError:
+            pass
         try:
             self.root.destroy()
         except tk.TclError:
